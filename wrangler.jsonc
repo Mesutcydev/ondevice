@@ -3,6 +3,9 @@
   "name": "ondevice",
   "main": "./worker.mjs",
   "compatibility_date": "2026-09-07",
+  // Admin panel settings are set in the Cloudflare dashboard, not here (this
+  // repository is public). keep_vars stops a deploy from removing them.
+  "keep_vars": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

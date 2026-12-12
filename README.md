@@ -54,6 +54,7 @@ public/
   shell/site.js     menu, reveal, showcase tabs, copy button
 i18n.py             builds tr/ and zh/ from the English page
 worker.mjs          canonical URL redirects and static asset forwarding
+admin/              visitor statistics panel at /admin/ (served by the Worker only)
 wrangler.jsonc      Worker config: assets dir + custom domains
 ```
 
@@ -75,3 +76,35 @@ Preview locally with `npx wrangler dev --infer-origin-from-routes=false`.
 No bundler, no `package.json`. Wrangler runs through `npx` in Workers Builds;
 pushing to `main` deploys. Custom domains `ondevice.fun` and `www.ondevice.fun`
 are declared in `wrangler.jsonc`.
+
+## Admin panel
+
+`/admin/` shows visitor statistics from two sources the site already has:
+
+- **Visitors** from Cloudflare's own traffic analytics for the zone (unique
+  visitors, page views, requests, countries, top pages for the last 24 hours).
+  No tracking script is added to the site.
+- **Google Search** from the Search Console API (clicks, impressions, click
+  rate, position, top searches, pages, countries, devices).
+
+The page, its script and its API live in `admin/`, outside `public/`, so the
+asset binding never serves them. Cloudflare Access protects `/admin`, and the
+Worker also verifies the Access token, audience, issuer and email on every
+request. Until the Access settings below exist, `/admin/` answers 404.
+
+Settings are added to the `ondevice` Worker in the Cloudflare dashboard as
+secrets (this repository is public, so none of them go in the code;
+`keep_vars` in `wrangler.jsonc` stops a deploy from removing them):
+
+| Name | What it is |
+| --- | --- |
+| `ACCESS_TEAM_DOMAIN` | Zero Trust team domain, e.g. `yourteam.cloudflareaccess.com` |
+| `ACCESS_AUD` | Application Audience (AUD) tag of the Access app for `ondevice.fun/admin` |
+| `ADMIN_EMAILS` | Comma-separated emails allowed in, matching the Access policy |
+| `CF_ZONE_ID` | Zone ID of `ondevice.fun` |
+| `CF_API_TOKEN` | API token with **Zone → Analytics → Read** for `ondevice.fun` only |
+| `GSC_SERVICE_ACCOUNT` | JSON key of a Google service account added as a user on the Search Console property |
+| `GSC_SITE_URL` | Optional; Search Console property, default `https://ondevice.fun/` |
+
+Statistics are cached in the Worker for five minutes. Search Console data is
+two to three days behind.
