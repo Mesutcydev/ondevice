@@ -1,6 +1,7 @@
 import { accessConfig, verifyAccess } from "./auth.mjs";
 import { collectStats } from "./stats.mjs";
 import { adminCss, adminHtml, adminJs } from "./page.mjs";
+import { callback, clearStateCookie, connect, oauthClient, page } from "./google.mjs";
 
 const ALLOWED_DAYS = new Set([7, 28, 90]);
 
@@ -47,6 +48,18 @@ export async function handleAdmin(request, env, fetchImpl = fetch) {
       return respond(adminCss, 200, "text/css; charset=utf-8");
     case "/admin/admin.js":
       return respond(adminJs, 200, "text/javascript; charset=utf-8");
+    case "/admin/google/connect": {
+      const client = oauthClient(env);
+      if (!client) return respond(page("Google sign-in isn't set up", `<p class="note">Add the GSC_OAUTH_CLIENT_ID and GSC_OAUTH_CLIENT_SECRET secrets to the ondevice Worker first.</p>`), 404, "text/html; charset=utf-8");
+      const { location, cookie } = connect(url, client);
+      return new Response(null, { status: 302, headers: { ...baseHeaders, Location: location, "Set-Cookie": cookie } });
+    }
+    case "/admin/google/callback": {
+      const client = oauthClient(env);
+      if (!client) return notFound();
+      const result = await callback(request, url, client, fetchImpl);
+      return respond(result.html, result.status, "text/html; charset=utf-8", { "Set-Cookie": clearStateCookie });
+    }
     case "/admin/api/stats": {
       const days = Number(url.searchParams.get("days") || 28);
       if (!ALLOWED_DAYS.has(days)) return respond(JSON.stringify({ error: "days must be 7, 28 or 90" }), 400, "application/json");

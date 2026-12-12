@@ -4,6 +4,8 @@
 // - Google Search Console's Search Analytics API (searches that led to the site).
 // Each source reports "not_configured" until its secrets are set.
 
+import { oauthClient, refreshAccessToken } from "./google.mjs";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_MS = 5 * 60 * 1000;
 const responseCache = new Map();
@@ -222,12 +224,35 @@ function searchRow(row) {
   };
 }
 
-export async function searchConsoleStats(env, range, fetchImpl = fetch) {
+// The owner's own Google account (OAuth refresh token) wins over a service
+// account when both are set.
+async function searchConsoleToken(env, fetchImpl) {
+  const client = oauthClient(env);
+  const now = Math.floor(Date.now() / 1000);
+  if (client && env.GSC_OAUTH_REFRESH_TOKEN) {
+    const cacheKey = `oauth:${client.clientId}`;
+    if (googleToken.account === cacheKey && googleToken.expiresAt - 60 > now) return googleToken.value;
+    const token = await refreshAccessToken(env, client, fetchImpl);
+    googleToken = { value: token.value, expiresAt: now + token.expiresIn, account: cacheKey };
+    return token.value;
+  }
   const account = serviceAccount(env);
-  if (!account) return { status: env.GSC_SERVICE_ACCOUNT ? "error" : "not_configured", message: env.GSC_SERVICE_ACCOUNT ? "GSC_SERVICE_ACCOUNT is not a valid service account key" : undefined };
+  if (!account) return null;
+  return googleAccessToken(account, fetchImpl);
+}
+
+export async function searchConsoleStats(env, range, fetchImpl = fetch) {
+  const client = oauthClient(env);
+  const usingOauth = Boolean(client && env.GSC_OAUTH_REFRESH_TOKEN);
+  // canConnect lets the page offer the "Connect Google account" link.
+  const canConnect = Boolean(client);
+  if (!usingOauth && !env.GSC_SERVICE_ACCOUNT) return { status: "not_configured", canConnect };
+  if (!usingOauth && !serviceAccount(env)) {
+    return { status: "error", canConnect, message: "GSC_SERVICE_ACCOUNT is not a valid service account key" };
+  }
   const siteUrl = (env.GSC_SITE_URL || "https://ondevice.fun/").trim();
   try {
-    const token = await googleAccessToken(account, fetchImpl);
+    const token = await searchConsoleToken(env, fetchImpl);
     const [byDate, queries, pages, countries, devices] = await Promise.all([
       searchAnalytics(siteUrl, token, range, ["date"], 500, fetchImpl),
       searchAnalytics(siteUrl, token, range, ["query"], 10, fetchImpl),
@@ -242,6 +267,7 @@ export async function searchConsoleStats(env, range, fetchImpl = fetch) {
     return {
       status: "ok",
       siteUrl,
+      auth: usingOauth ? "google_account" : "service_account",
       totals: {
         clicks,
         impressions,
@@ -255,7 +281,7 @@ export async function searchConsoleStats(env, range, fetchImpl = fetch) {
       devices: devices.map(searchRow),
     };
   } catch (error) {
-    return { status: "error", siteUrl, message: shortError(error) };
+    return { status: "error", siteUrl, canConnect, message: shortError(error) };
   }
 }
 

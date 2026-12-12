@@ -9,8 +9,8 @@ export const adminHtml = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · OnDevice</title>
-<link rel="stylesheet" href="/admin/admin.css?v=1">
-<script src="/admin/admin.js?v=1" defer></script>
+<link rel="stylesheet" href="/admin/admin.css?v=2">
+<script src="/admin/admin.js?v=2" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -92,6 +92,9 @@ td.key { word-break: break-word; }
 .note { background: var(--paper-2); border-radius: 12px; padding: 14px 16px; margin: 0; font-size: 15px; }
 .note code { font: 13px var(--mono); }
 .empty { color: var(--muted-l); font-size: 14px; margin: 0; }
+.note a, .sheet__body a { color: var(--ink); font-weight: 600; }
+.sheet--first { margin-top: 28px; }
+.token { width: 100%; font: 13px var(--mono); padding: 10px; border: 1px solid var(--line-l); border-radius: 10px; background: #fff; color: var(--ink); resize: none; }
 @media (prefers-reduced-motion: no-preference) { .sheet { animation: rise .5s cubic-bezier(.22,1,.36,1) both; } @keyframes rise { from { opacity: 0; transform: translateY(8px); } } }
 `;
 
@@ -109,7 +112,11 @@ export const adminJs = `"use strict";
 
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
-    for (const [key, value] of Object.entries(attrs || {})) node.setAttribute(key, value);
+    // The page's CSP blocks style attributes, so custom properties go through CSSOM.
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (key === "style") value.split(";").filter(Boolean).forEach((rule) => { const [p, v] = rule.split(":"); node.style.setProperty(p.trim(), v.trim()); });
+      else node.setAttribute(key, value);
+    }
     for (const child of [].concat(children || [])) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
     return node;
   }
@@ -184,13 +191,18 @@ export const adminJs = `"use strict";
   }
 
   function note(source, data) {
+    const connectLink = source === "gsc" && data.canConnect
+      ? [" ", el("a", { href: "/admin/google/connect" }, "Connect your Google account")]
+      : [];
     if (data.status === "not_configured") {
       const text = source === "cf"
         ? ["Not connected yet. Add the ", el("code", {}, "CF_ZONE_ID"), " and ", el("code", {}, "CF_API_TOKEN"), " secrets to the ondevice Worker."]
-        : ["Not connected yet. Add the ", el("code", {}, "GSC_SERVICE_ACCOUNT"), " secret to the ondevice Worker and give that service account access in Search Console."];
+        : data.canConnect
+          ? ["Not connected yet."].concat(connectLink)
+          : ["Not connected yet. Add the ", el("code", {}, "GSC_OAUTH_CLIENT_ID"), " and ", el("code", {}, "GSC_OAUTH_CLIENT_SECRET"), " secrets to the ondevice Worker, then connect your Google account here."];
       return el("p", { class: "note" }, text);
     }
-    return el("p", { class: "note" }, ["Couldn't load this data: ", data.message || "unknown error"]);
+    return el("p", { class: "note" }, ["Couldn't load this data: ", data.message || "unknown error", "."].concat(connectLink));
   }
 
   function renderCloudflare(data) {
