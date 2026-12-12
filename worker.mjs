@@ -1,3 +1,5 @@
+import { handleAdmin, isAdminPath } from "./admin/index.mjs";
+
 const canonicalOrigin = "https://ondevice.fun";
 
 const pageDirectories = new Set([
@@ -34,6 +36,10 @@ export default {
     const path = canonicalPath(url.pathname);
     const hasAlternateOrigin = url.hostname === "www.ondevice.fun"
       || (url.hostname === "ondevice.fun" && url.protocol === "http:");
+
+    // The admin panel never reaches the static assets; admin/index.mjs checks
+    // the Cloudflare Access sign-in on every request.
+    if (!hasAlternateOrigin && isAdminPath(url.pathname)) return handleAdmin(request, env);
 
     if (!hasAlternateOrigin && path === url.pathname) return env.ASSETS.fetch(request);
 
