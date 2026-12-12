@@ -103,8 +103,27 @@ secrets (this repository is public, so none of them go in the code;
 | `ADMIN_EMAILS` | Comma-separated emails allowed in, matching the Access policy |
 | `CF_ZONE_ID` | Zone ID of `ondevice.fun` |
 | `CF_API_TOKEN` | API token with **Zone → Analytics → Read** for `ondevice.fun` only |
-| `GSC_SERVICE_ACCOUNT` | JSON key of a Google service account added as a user on the Search Console property |
+| `GSC_OAUTH_CLIENT_ID` | Client ID of a Google OAuth client (Web application) |
+| `GSC_OAUTH_CLIENT_SECRET` | That client's secret |
+| `GSC_OAUTH_REFRESH_TOKEN` | Shown once by `/admin/google/connect` after you sign in with the Google account that owns the property |
+| `GSC_SERVICE_ACCOUNT` | Optional fallback: JSON key of a service account added as a user on the property. Ignored when the three `GSC_OAUTH_*` secrets are set |
 | `GSC_SITE_URL` | Optional; Search Console property, default `https://ondevice.fun/` |
+
+To connect Google Search with your own Google account:
+
+1. In Google Cloud (the project with the Search Console API enabled), set up
+   the OAuth consent screen as External, then publish it ("In production").
+   Apps left in "Testing" get tokens that expire after seven days.
+2. Credentials → Create OAuth client ID → Web application. Authorized redirect
+   URI: `https://ondevice.fun/admin/google/callback`.
+3. Add the client ID and secret as `GSC_OAUTH_CLIENT_ID` and
+   `GSC_OAUTH_CLIENT_SECRET`.
+4. Open `/admin/`, choose **Connect your Google account**, and sign in with the
+   account that owns the Search Console property. Google warns that the app
+   isn't verified; it's your own client, so continue.
+5. Add the token the page shows as `GSC_OAUTH_REFRESH_TOKEN`. The page also
+   lists the properties the account can read; if ondevice.fun's differs from
+   `https://ondevice.fun/`, set `GSC_SITE_URL` to it.
 
 Statistics are cached in the Worker for five minutes. Search Console data is
 two to three days behind.
