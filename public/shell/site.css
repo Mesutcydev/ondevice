@@ -345,6 +345,14 @@ main > section { padding-block: var(--section); position: relative; }
 .faq details > div p + p { margin-top: 10px; }
 @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } }
 
+/* ---------- featured apps ---------- */
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 90px); align-items: center; }
+.feature .sec-head { margin-bottom: 0; }
+.feature .cta { margin-top: 10px; }
+.feature .routes { margin-top: 0; }
+.feature .routes li b { color: var(--accent); }
+@media (max-width: 860px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---------- end ---------- */
 .end { background: var(--accent); color: var(--black); text-align: center; overflow: hidden; }
 .end h2 { font-size: clamp(52px, 10vw, 150px); line-height: .9; margin-bottom: 30px; --d: .065em; }
