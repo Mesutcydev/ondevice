@@ -419,6 +419,34 @@ ZH += [
 ]
 
 
+# Featured apps
+TR += [
+    ('<p class="label">Featured apps</p>', '<p class="label">Öne çıkan uygulamalar</p>'),
+    ('Built an app that<br>runs on device?', 'Cihazda çalışan bir<br>uygulama mı yaptınız?'),
+    ('We feature iPhone apps that run AI on the device. Send a short note about yours, and if it fits, it could appear here on ondevice.fun.',
+     'Yapay zekâyı cihazda çalıştıran iPhone uygulamalarını öne çıkarıyoruz. Uygulamanızı kısaca anlatan bir not gönderin; uygun olursa burada, ondevice.fun’da yer alabilir.'),
+    ('>Get your app featured</a>', '>Uygulamanızı öne çıkarın</a>'),
+    ('aria-label="What to include"', 'aria-label="Neler eklenmeli"'),
+    ('<b>App</b><span>Its name and an App Store or download link</span>', '<b>Uygulama</b><span>Adı ve App Store ya da indirme bağlantısı</span>'),
+    ('<b>On device</b><span>What runs locally, and which models it uses</span>', '<b>Cihazda</b><span>Neyin yerelde çalıştığı ve hangi modelleri kullandığı</span>'),
+    ('<b>Screens</b><span>A few screenshots or a short video</span>', '<b>Ekranlar</b><span>Birkaç ekran görüntüsü veya kısa bir video</span>'),
+    ('Opens your email app with the subject filled in.', 'E-posta uygulamanızı, konu satırı doldurulmuş olarak açar.'),
+]
+
+ZH += [
+    ('<p class="label">Featured apps</p>', '<p class="label">精选应用</p>'),
+    ('Built an app that<br>runs on device?', '做了一款<br>在设备上运行的应用？'),
+    ('We feature iPhone apps that run AI on the device. Send a short note about yours, and if it fits, it could appear here on ondevice.fun.',
+     '我们会推荐在 iPhone 本地运行 AI 的应用。发一封邮件简单介绍你的应用，合适的话，它可能会出现在 ondevice.fun 上。'),
+    ('>Get your app featured</a>', '>让你的应用上精选</a>'),
+    ('aria-label="What to include"', 'aria-label="邮件中请包含"'),
+    ('<b>App</b><span>Its name and an App Store or download link</span>', '<b>应用</b><span>应用名称及 App Store 或下载链接</span>'),
+    ('<b>On device</b><span>What runs locally, and which models it uses</span>', '<b>本地</b><span>哪些功能在本地运行，使用了哪些模型</span>'),
+    ('<b>Screens</b><span>A few screenshots or a short video</span>', '<b>截图</b><span>几张截图或一段短视频</span>'),
+    ('Opens your email app with the subject filled in.', '将打开你的邮件应用，并已填好主题。'),
+]
+
+
 def build(code, pairs):
     s = (ROOT / "index.html").read_text()
     missing = [en for en, _ in pairs if en not in s]

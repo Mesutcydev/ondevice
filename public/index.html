@@ -31,7 +31,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/shell/site.css?v=22">
+<link rel="stylesheet" href="/shell/site.css?v=23">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {
@@ -337,6 +337,23 @@ curl -N http://PHONE-IP:11434/v1/chat/completions \
   </div>
 </div></section>
 
+<section id="featured" aria-labelledby="featured-title"><div class="wrap feature">
+  <div class="sec-head reveal">
+    <p class="label">Featured apps</p>
+    <h2 id="featured-title">Built an app that<br>runs on device?</h2>
+    <p class="lede">We feature iPhone apps that run AI on the device. Send a short note about yours, and if it fits, it could appear here on ondevice.fun.</p>
+    <div class="cta"><a class="btn primary" href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#109;&#101;&#115;&#117;&#116;&#99;&#121;&#100;&#101;&#118;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;?subject=App%20feature%20request%20for%20ondevice.fun">Get your app featured</a></div>
+  </div>
+  <div class="reveal">
+    <ul class="routes" aria-label="What to include">
+      <li><b>App</b><span>Its name and an App Store or download link</span></li>
+      <li><b>On device</b><span>What runs locally, and which models it uses</span></li>
+      <li><b>Screens</b><span>A few screenshots or a short video</span></li>
+    </ul>
+    <p class="note">Opens your email app with the subject filled in.</p>
+  </div>
+</div></section>
+
 <section class="end" id="get" aria-labelledby="end-title"><div class="wrap">
   <span id="source"></span>
   <h2 id="end-title"><span class="dots">Put the model</span><span class="dots">in your pocket.</span></h2>
@@ -350,7 +367,7 @@ curl -N http://PHONE-IP:11434/v1/chat/completions \
     <div class="foot-brand"><a class="brand" href="/"><img class="brand-mark" src="/assets/icons/max.webp" width="26" height="26" alt="">OnDevice</a><p>Free AI apps that run on your iPhone. No account, no cloud by default.</p></div>
     <div><h2>Apps</h2><ul><li><a href="#max">Token AI</a></li><li><a href="https://apps.apple.com/app/ondevice-local-ai-studio/id6770114399">OnDevice Local AI Studio</a></li><li><a href="#api">OnDevice LAS</a></li><li><a href="#create">OnDevice Image Generation</a></li></ul></div>
     <div><h2>Developers</h2><ul><li><a href="https://github.com/Mesutcydev/ondevice-core/blob/main/Docs/AGENT_INTEGRATION.md">Agent integration</a></li><li><a href="https://github.com/Mesutcydev/ondevice-core/blob/main/ARCHITECTURE.md">Architecture</a></li><li><a href="https://github.com/Mesutcydev/ondevice-core/blob/main/Docs/REUSABLE_COMPONENTS.md">Reusable components</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
-    <div><h2>Project</h2><ul><li><a href="https://github.com/Mesutcydev/ondevice-core">GitHub</a></li><li><a href="https://github.com/Mesutcydev/ondevice-core/releases">Releases</a></li><li><a href="/support/">Support</a></li><li><a href="/privacy/">Token AI privacy policy</a></li><li><a href="https://github.com/Mesutcydev/ondevice-core/blob/main/SECURITY.md">Security</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Mesutcydev/ondevice-core">GitHub</a></li><li><a href="https://github.com/Mesutcydev/ondevice-core/releases">Releases</a></li><li><a href="#featured">Get your app featured</a></li><li><a href="/support/">Support</a></li><li><a href="/privacy/">Token AI privacy policy</a></li><li><a href="https://github.com/Mesutcydev/ondevice-core/blob/main/SECURITY.md">Security</a></li></ul></div>
   </div>
   <p class="fine">Screens are iPhone Simulator captures; physical-device performance varies with model size and memory. Model weights are not distributed with these apps and keep their own licences. Apple, iPhone, iPad and Mac are trademarks of Apple Inc. OnDevice is an independent project, not affiliated with or endorsed by Apple. Original code of OnDevice Local AI Studio and LAS is MIT licensed.</p>
 </div></footer>
